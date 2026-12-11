@@ -492,12 +492,23 @@ const searchColors = (color, bgRgbArray, baseV, ratioValues, formula) => {
     const last = getContrast2(colorLen);
     const dir = first < last ? 1 : -1;
     const ε = 0.01;
-    x += 0.005 * Math.sign(x);
+    const target = x;
+    x += 0.005 * Math.sign(target);
     let step = colorLen / 2;
     let dot = step;
     let val = getContrast2(dot);
     let counter = 100;
-    while (Math.abs(val - x) > ε && counter) {
+    let bestDot;
+    let bestDistance = Infinity;
+    const meetsTarget = (contrast) => Math.sign(target) * contrast >= Math.abs(target);
+    const recordBestDot = () => {
+      if (meetsTarget(val) && Math.abs(val - target) < bestDistance) {
+        bestDot = dot;
+        bestDistance = Math.abs(val - target);
+      }
+    };
+    recordBestDot();
+    const advanceSearch = () => {
       counter--;
       step /= 2;
       if (val < x) {
@@ -506,8 +517,19 @@ const searchColors = (color, bgRgbArray, baseV, ratioValues, formula) => {
         dot -= step * dir;
       }
       val = getContrast2(dot);
+      recordBestDot();
+    };
+    while (Math.abs(val - x) > ε && counter) {
+      advanceSearch();
     }
-    return round(dot, 3);
+    const roundedDot = round(dot, 3);
+    if (meetsTarget(getContrast2(roundedDot))) {
+      return roundedDot;
+    }
+    while (counter) {
+      advanceSearch();
+    }
+    return bestDot ?? roundedDot;
   };
   const outputColors = [];
   ratioValues.forEach((ratio) => outputColors.push(colorScale(colorSearch(+ratio))));
