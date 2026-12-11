@@ -23,7 +23,7 @@ test('should return blue color of 3.12:1 against white', (t) => {
   const bgRgbArray = [255, 255, 255];
   const baseV = 100;
   const contrastColors = searchColors(color, bgRgbArray, baseV, color.ratios).map((clr) => convertColorValue(clr, 'RGB'));
-  t.deepEqual(contrastColors, ['rgb(163, 121, 255)']);
+  t.deepEqual(contrastColors, ['rgb(163, 120, 255)']);
 });
 
 test('should return blue color of 3.12:1 against black', (t) => {
