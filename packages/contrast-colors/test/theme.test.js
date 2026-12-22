@@ -10,7 +10,7 @@ governing permissions and limitations under the License.
 */
 
 import test from 'ava';
-import {Theme, Color, BackgroundColor} from '../index.js';
+import {Theme, Color, BackgroundColor, contrast} from '../index.js';
 
 test('should generate theme for three colors', (t) => {
   const gray = new BackgroundColor({
@@ -46,7 +46,7 @@ test('should generate theme for three colors', (t) => {
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
         {name: 'gray200', contrast: 1.2, value: '#cecece'},
         {name: 'gray300', contrast: 1.4, value: '#bfbfbf'},
-        {name: 'gray400', contrast: 2, value: '#a0a0a0'},
+        {name: 'gray400', contrast: 2, value: '#9f9f9f'},
         {name: 'gray500', contrast: 3, value: '#808080'},
         {name: 'gray600', contrast: 4.5, value: '#646464'},
         {name: 'gray700', contrast: 6, value: '#515151'},
@@ -59,7 +59,7 @@ test('should generate theme for three colors', (t) => {
       name: 'blue',
       values: [
         {name: 'blue100', contrast: 2, value: '#b28aff'},
-        {name: 'blue200', contrast: 3, value: '#8f62ff'},
+        {name: 'blue200', contrast: 3, value: '#8e62ff'},
         {name: 'blue300', contrast: 4.5, value: '#6339ff'},
         {name: 'blue400', contrast: 8, value: '#1e0bcf'},
         {name: 'blue500', contrast: 12, value: '#221165'}
@@ -76,6 +76,25 @@ test('should generate theme for three colors', (t) => {
       ]
     }
   ]);
+});
+
+test('should keep generated colors at or above their requested contrast ratios', (t) => {
+  const gray = new BackgroundColor({name: 'gray', colorKeys: ['#cacaca'], ratios: [2, 3, 4.5, 8]});
+  const blue = new Color({name: 'blue', colorKeys: ['#5CDBFF', '#0000FF'], ratios: [3, 4.5]});
+  const red = new Color({name: 'red', colorKeys: ['#FF9A81', '#FF0000'], ratios: [3, 4.5]});
+  const theme = new Theme({colors: [gray, blue, red], backgroundColor: gray, lightness: 97});
+  const [background, ...colors] = theme.contrastColors;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const values = colors
+    .slice(1)
+    .flatMap(({values}) => values)
+    .filter(({contrast: ratio}) => ratio === 4.5);
+
+  t.is(values.length, 2);
+  values.forEach(({name, value, contrast: ratio}) => {
+    const actual = contrast(rgb(value), rgb(background.background));
+    t.true(actual >= ratio, `${name} has contrast ${actual}, expected at least ${ratio}`);
+  });
 });
 
 test('should output theme as key-value pairs', (t) => {
@@ -109,7 +128,7 @@ test('should output theme as key-value pairs', (t) => {
     gray100: '#e1e1e1',
     gray200: '#cecece',
     gray300: '#bfbfbf',
-    gray400: '#a0a0a0',
+    gray400: '#9f9f9f',
     gray500: '#808080',
     gray600: '#646464',
     gray700: '#515151',
@@ -117,7 +136,7 @@ test('should output theme as key-value pairs', (t) => {
     gray900: '#232323',
     gray1000: '#000000',
     blue100: '#b28aff',
-    blue200: '#8f62ff',
+    blue200: '#8e62ff',
     blue300: '#6339ff',
     blue400: '#1e0bcf',
     blue500: '#221165',
@@ -164,7 +183,7 @@ test('should generate theme for three colors in LCH format', (t) => {
         {name: 'gray100', contrast: 1, value: 'lch(90%, 0, 0)'},
         {name: 'gray200', contrast: 1.2, value: 'lch(83%, 0, 0)'},
         {name: 'gray300', contrast: 1.4, value: 'lch(77%, 0, 0)'},
-        {name: 'gray400', contrast: 2, value: 'lch(66%, 0, 0)'},
+        {name: 'gray400', contrast: 2, value: 'lch(65%, 0, 0)'},
         {name: 'gray500', contrast: 3, value: 'lch(54%, 0, 0)'},
         {name: 'gray600', contrast: 4.5, value: 'lch(42%, 0, 0)'},
         {name: 'gray700', contrast: 6, value: 'lch(34%, 0, 0)'},
@@ -228,11 +247,11 @@ test('should generate theme for three colors with negative ratios', (t) => {
       name: 'gray',
       values: [
         {name: 'gray33', contrast: -1.8, value: '#ffffff'},
-        {name: 'gray67', contrast: -1.2, value: '#f5f5f5'},
+        {name: 'gray67', contrast: -1.2, value: '#f6f6f6'},
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
         {name: 'gray200', contrast: 1.2, value: '#cecece'},
         {name: 'gray300', contrast: 1.4, value: '#bfbfbf'},
-        {name: 'gray400', contrast: 2, value: '#a0a0a0'},
+        {name: 'gray400', contrast: 2, value: '#9f9f9f'},
         {name: 'gray500', contrast: 3, value: '#808080'},
         {name: 'gray600', contrast: 4.5, value: '#646464'},
         {name: 'gray700', contrast: 6, value: '#515151'},
@@ -245,7 +264,7 @@ test('should generate theme for three colors with negative ratios', (t) => {
       name: 'blue',
       values: [
         {name: 'blue100', contrast: 2, value: '#b28aff'},
-        {name: 'blue200', contrast: 3, value: '#8f62ff'},
+        {name: 'blue200', contrast: 3, value: '#8e62ff'},
         {name: 'blue300', contrast: 4.5, value: '#6339ff'},
         {name: 'blue400', contrast: 8, value: '#1e0bcf'},
         {name: 'blue500', contrast: 12, value: '#221165'}
@@ -301,7 +320,7 @@ test('should generate theme for three colors using variables as parameters', (t)
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
         {name: 'gray200', contrast: 1.2, value: '#cecece'},
         {name: 'gray300', contrast: 1.4, value: '#bfbfbf'},
-        {name: 'gray400', contrast: 2, value: '#a0a0a0'},
+        {name: 'gray400', contrast: 2, value: '#9f9f9f'},
         {name: 'gray500', contrast: 3, value: '#808080'},
         {name: 'gray600', contrast: 4.5, value: '#646464'},
         {name: 'gray700', contrast: 6, value: '#515151'},
@@ -314,7 +333,7 @@ test('should generate theme for three colors using variables as parameters', (t)
       name: 'blue',
       values: [
         {name: 'blue100', contrast: 2, value: '#b28aff'},
-        {name: 'blue200', contrast: 3, value: '#8f62ff'},
+        {name: 'blue200', contrast: 3, value: '#8e62ff'},
         {name: 'blue300', contrast: 4.5, value: '#6339ff'},
         {name: 'blue400', contrast: 8, value: '#1e0bcf'},
         {name: 'blue500', contrast: 12, value: '#221165'}
@@ -368,7 +387,7 @@ test('should increase contrast of existing theme', (t) => {
         {name: 'gray33', contrast: -2.12, value: '#ffffff'},
         {name: 'gray67', contrast: -1.28, value: '#fdfdfd'},
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
-        {name: 'gray200', contrast: 1.28, value: '#c8c8c8'},
+        {name: 'gray200', contrast: 1.28, value: '#c7c7c7'},
         {name: 'gray300', contrast: 1.56, value: '#b5b5b5'},
         {name: 'gray400', contrast: 2.4, value: '#919191'},
         {name: 'gray500', contrast: 3.8, value: '#6f6f6f'},
@@ -437,7 +456,7 @@ test('should generate theme with increased contrast', (t) => {
         {name: 'gray33', contrast: -2.12, value: '#ffffff'},
         {name: 'gray67', contrast: -1.28, value: '#fdfdfd'},
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
-        {name: 'gray200', contrast: 1.28, value: '#c8c8c8'},
+        {name: 'gray200', contrast: 1.28, value: '#c7c7c7'},
         {name: 'gray300', contrast: 1.56, value: '#b5b5b5'},
         {name: 'gray400', contrast: 2.4, value: '#919191'},
         {name: 'gray500', contrast: 3.8, value: '#6f6f6f'},
@@ -506,13 +525,13 @@ test('should generate white theme with increased contrast', (t) => {
         {name: 'gray33', contrast: -2.6, value: '#ffffff'},
         {name: 'gray67', contrast: -1.4, value: '#ffffff'},
         {name: 'gray100', contrast: 1, value: '#fefefe'},
-        {name: 'gray200', contrast: 1.4, value: '#dadada'},
+        {name: 'gray200', contrast: 1.4, value: '#d9d9d9'},
         {name: 'gray300', contrast: 1.8, value: '#c1c1c1'},
-        {name: 'gray400', contrast: 3, value: '#959595'},
+        {name: 'gray400', contrast: 3, value: '#949494'},
         {name: 'gray500', contrast: 5, value: '#6f6f6f'},
         {name: 'gray600', contrast: 8, value: '#505050'},
         {name: 'gray700', contrast: 11, value: '#3c3c3c'},
-        {name: 'gray800', contrast: 15, value: '#272727'},
+        {name: 'gray800', contrast: 15, value: '#262626'},
         {name: 'gray900', contrast: 23, value: '#000000'},
         {name: 'gray1000', contrast: 41, value: '#000000'}
       ]
@@ -531,7 +550,7 @@ test('should generate white theme with increased contrast', (t) => {
       name: 'red',
       values: [
         {name: 'red100', contrast: 3, value: '#ff5d5d'},
-        {name: 'red200', contrast: 5, value: '#e10000'},
+        {name: 'red200', contrast: 5, value: '#e00000'},
         {name: 'red300', contrast: 8, value: '#a60000'},
         {name: 'red400', contrast: 15, value: '#560000'},
         {name: 'red500', contrast: 23, value: '#000000'}
@@ -578,10 +597,10 @@ test('should generate dark theme with increased contrast', (t) => {
         {name: 'gray200', contrast: 1.3, value: '#424242'},
         {name: 'gray300', contrast: 1.6, value: '#4f4f4f'},
         {name: 'gray400', contrast: 2.5, value: '#6c6c6c'},
-        {name: 'gray500', contrast: 4, value: '#8d8d8d'},
-        {name: 'gray600', contrast: 6.25, value: '#b2b2b2'},
-        {name: 'gray700', contrast: 8.5, value: '#cfcfcf'},
-        {name: 'gray800', contrast: 11.5, value: '#efefef'},
+        {name: 'gray500', contrast: 4, value: '#8e8e8e'},
+        {name: 'gray600', contrast: 6.25, value: '#b3b3b3'},
+        {name: 'gray700', contrast: 8.5, value: '#d0d0d0'},
+        {name: 'gray800', contrast: 11.5, value: '#f0f0f0'},
         {name: 'gray900', contrast: 17.5, value: '#ffffff'},
         {name: 'gray1000', contrast: 31, value: '#ffffff'}
       ]
@@ -592,7 +611,7 @@ test('should generate dark theme with increased contrast', (t) => {
         {name: 'blue100', contrast: 2.5, value: '#7045ff'},
         {name: 'blue200', contrast: 4, value: '#9f73ff'},
         {name: 'blue300', contrast: 6.25, value: '#c4a2ff'},
-        {name: 'blue400', contrast: 11.5, value: '#f4ecff'},
+        {name: 'blue400', contrast: 11.5, value: '#f5ecff'},
         {name: 'blue500', contrast: 17.5, value: '#ffffff'}
       ]
     },
@@ -600,9 +619,9 @@ test('should generate dark theme with increased contrast', (t) => {
       name: 'red',
       values: [
         {name: 'red100', contrast: 2.5, value: '#da0000'},
-        {name: 'red200', contrast: 4, value: '#ff4b4b'},
-        {name: 'red300', contrast: 6.25, value: '#ff9494'},
-        {name: 'red400', contrast: 11.5, value: '#ffeaea'},
+        {name: 'red200', contrast: 4, value: '#ff4c4c'},
+        {name: 'red300', contrast: 6.25, value: '#ff9595'},
+        {name: 'red400', contrast: 11.5, value: '#ffebeb'},
         {name: 'red500', contrast: 17.5, value: '#ffffff'}
       ]
     }
@@ -667,11 +686,11 @@ test('should generate colors with user-defined names', (t) => {
         {name: 'GRAY_1', contrast: -1.8, value: '#000000'},
         {name: 'GRAY_2', contrast: -1.2, value: '#222222'},
         {name: 'GRAY_3', contrast: 1, value: '#303030'},
-        {name: 'GRAY_4', contrast: 1.2, value: '#3c3c3c'},
-        {name: 'GRAY_5', contrast: 1.4, value: '#464646'},
+        {name: 'GRAY_4', contrast: 1.2, value: '#3d3d3d'},
+        {name: 'GRAY_5', contrast: 1.4, value: '#474747'},
         {name: 'GRAY_6', contrast: 2, value: '#5d5d5d'},
-        {name: 'GRAY_7', contrast: 3, value: '#787878'},
-        {name: 'GRAY_8', contrast: 4.5, value: '#969696'},
+        {name: 'GRAY_7', contrast: 3, value: '#797979'},
+        {name: 'GRAY_8', contrast: 4.5, value: '#979797'},
         {name: 'GRAY_9', contrast: 21, value: '#ffffff'}
       ]
     },
@@ -689,7 +708,7 @@ test('should generate colors with user-defined names', (t) => {
       values: [
         {name: 'red--largeText', contrast: 3, value: '#f20000'},
         {name: 'red--text', contrast: 4.5, value: '#ff6262'},
-        {name: 'red--highContrast', contrast: 8, value: '#ffb7b7'},
+        {name: 'red--highContrast', contrast: 8, value: '#ffb8b8'},
         {name: 'red--highestContrast', contrast: 12, value: '#fff1f1'}
       ]
     }
@@ -751,11 +770,11 @@ test('should generate colors with user-defined names as key-value pairs', (t) =>
     GRAY_1: '#000000',
     GRAY_2: '#222222',
     GRAY_3: '#303030',
-    GRAY_4: '#3c3c3c',
-    GRAY_5: '#464646',
+    GRAY_4: '#3d3d3d',
+    GRAY_5: '#474747',
     GRAY_6: '#5d5d5d',
-    GRAY_7: '#787878',
-    GRAY_8: '#969696',
+    GRAY_7: '#797979',
+    GRAY_8: '#979797',
     GRAY_9: '#ffffff',
     BLUE_LARGE_TEXT: '#8457ff',
     BLUE_TEXT: '#a97fff',
@@ -763,7 +782,7 @@ test('should generate colors with user-defined names as key-value pairs', (t) =>
     BLUE_HIGHEST_CONTRAST: '#f7f2ff',
     'red--largeText': '#f20000',
     'red--text': '#ff6262',
-    'red--highContrast': '#ffb7b7',
+    'red--highContrast': '#ffb8b8',
     'red--highestContrast': '#fff1f1'
   });
 });
@@ -829,9 +848,9 @@ test('should generate colors with user-defined names and increased contrast', (t
         {name: 'GRAY_3', contrast: 1, value: '#303030'},
         {name: 'GRAY_4', contrast: 1.24, value: '#3f3f3f'},
         {name: 'GRAY_5', contrast: 1.48, value: '#4a4a4a'},
-        {name: 'GRAY_6', contrast: 2.2, value: '#636363'},
+        {name: 'GRAY_6', contrast: 2.2, value: '#646464'},
         {name: 'GRAY_7', contrast: 3.4, value: '#828282'},
-        {name: 'GRAY_8', contrast: 5.2, value: '#a2a2a2'},
+        {name: 'GRAY_8', contrast: 5.2, value: '#a3a3a3'},
         {name: 'GRAY_9', contrast: 25, value: '#ffffff'}
       ]
     },
@@ -847,8 +866,8 @@ test('should generate colors with user-defined names and increased contrast', (t
     {
       name: 'red',
       values: [
-        {name: 'red--largeText', contrast: 3.4, value: '#ff1919'},
-        {name: 'red--text', contrast: 5.2, value: '#ff7979'},
+        {name: 'red--largeText', contrast: 3.4, value: '#ff1a1a'},
+        {name: 'red--text', contrast: 5.2, value: '#ff7a7a'},
         {name: 'red--highContrast', contrast: 9.4, value: '#ffcece'},
         {name: 'red--highestContrast', contrast: 14.2, value: '#ffffff'}
       ]
@@ -887,7 +906,7 @@ test('should generate 2 colors (LAB interpolation)', (t) => {
   const theme = new Theme({colors: [indigo], backgroundColor: '#f5f5f5'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#7582ff', '#435eff']);
+  t.deepEqual(themeColors, ['#7582ff', '#435dff']);
 });
 
 test('should generate 2 colors (LCH interpolation)', (t) => {
@@ -900,7 +919,7 @@ test('should generate 2 colors (LCH interpolation)', (t) => {
   const theme = new Theme({colors: [indigo], backgroundColor: '#f5f5f5'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#0090ff', '#0064ff']);
+  t.deepEqual(themeColors, ['#008fff', '#0064ff']);
 });
 
 test('should generate 2 colors (HSL interpolation)', (t) => {
@@ -926,7 +945,7 @@ test('should generate 2 colors (HSLuv interpolation)', (t) => {
   const theme = new Theme({colors: [indigo], backgroundColor: '#f5f5f5'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#1896dc', '#066be8']);
+  t.deepEqual(themeColors, ['#1895dc', '#066be8']);
 });
 
 test('should generate 2 colors (HSV interpolation)', (t) => {
@@ -939,7 +958,7 @@ test('should generate 2 colors (HSV interpolation)', (t) => {
   const theme = new Theme({colors: [indigo], backgroundColor: '#f5f5f5'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#478bff', '#2d62ff']);
+  t.deepEqual(themeColors, ['#478bff', '#2d61ff']);
 });
 
 test('should generate 2 colors (RGB interpolation)', (t) => {
@@ -965,7 +984,7 @@ test('should generate 2 colors on dark background', (t) => {
   const theme = new Theme({colors: [color], backgroundColor: '#323232'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#0073ff', '#009eff']);
+  t.deepEqual(themeColors, ['#0074ff', '#009fff']);
 });
 
 // Check bidirectionality of contrast ratios (positive vs negative)
@@ -979,7 +998,7 @@ test('should generate 2 colors with bidirectional contrast (light background)', 
   const theme = new Theme({colors: [color], backgroundColor: '#D8D8D8'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#f1f0f6', '#58589a']);
+  t.deepEqual(themeColors, ['#f1f0f6', '#585899']);
 });
 
 test('should generate 2 colors with bidirectional contrast (dark background)', (t) => {
@@ -993,7 +1012,7 @@ test('should generate 2 colors with bidirectional contrast (dark background)', (
   const themeColors = theme.contrastColorValues;
 
   // Color output shift (#121c4e → #001763) from chroma-js v3 internal calculation changes; not a contrast regression
-  t.deepEqual(themeColors, ['#001763', '#9894c0']);
+  t.deepEqual(themeColors, ['#001763', '#9895c0']);
 });
 
 // Contrast gamuts
@@ -1085,7 +1104,7 @@ test('should generate slightly lighter & darker grays on a darker midtone gray b
   const theme = new Theme({colors: [color], backgroundColor: '#6b6b6b'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#787878', '#5f5f5f']);
+  t.deepEqual(themeColors, ['#787878', '#5e5e5e']);
 });
 test('should generate slightly lighter & darker grays on a lighter midtone gray background', (t) => {
   const color = new Color({
@@ -1104,7 +1123,7 @@ test('should generate slightly lighter & darker grays on a lighter midtone gray 
       name: 'Color',
       values: [
         {name: 'Color50', contrast: 1.2, value: '#6b6b6b'},
-        {name: 'Color100', contrast: -1.2, value: '#858585'}
+        {name: 'Color100', contrast: -1.2, value: '#868686'}
       ]
     }
   ]);
@@ -1132,7 +1151,7 @@ test('should generate slightly lighter & darker oranges on a lighter midtone sla
   const theme = new Theme({colors: [color], backgroundColor: '#537b9d'});
   const themeColors = theme.contrastColorValues;
 
-  t.deepEqual(themeColors, ['#b84601', '#d86202']);
+  t.deepEqual(themeColors, ['#b74601', '#d86202']);
 });
 
 // Output formats
@@ -1278,7 +1297,7 @@ test('should add a color to existing theme', (t) => {
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
         {name: 'gray200', contrast: 1.2, value: '#cecece'},
         {name: 'gray300', contrast: 1.4, value: '#bfbfbf'},
-        {name: 'gray400', contrast: 2, value: '#a0a0a0'},
+        {name: 'gray400', contrast: 2, value: '#9f9f9f'},
         {name: 'gray500', contrast: 3, value: '#808080'},
         {name: 'gray600', contrast: 4.5, value: '#646464'},
         {name: 'gray700', contrast: 6, value: '#515151'},
@@ -1291,7 +1310,7 @@ test('should add a color to existing theme', (t) => {
       name: 'blue',
       values: [
         {name: 'blue100', contrast: 2, value: '#b28aff'},
-        {name: 'blue200', contrast: 3, value: '#8f62ff'},
+        {name: 'blue200', contrast: 3, value: '#8e62ff'},
         {name: 'blue300', contrast: 4.5, value: '#6339ff'},
         {name: 'blue400', contrast: 8, value: '#1e0bcf'},
         {name: 'blue500', contrast: 12, value: '#221165'}
@@ -1312,7 +1331,7 @@ test('should add a color to existing theme', (t) => {
       values: [
         {name: 'yellow100', contrast: 2, value: '#a5a500'},
         {name: 'yellow200', contrast: 3, value: '#858500'},
-        {name: 'yellow300', contrast: 4.5, value: '#686800'},
+        {name: 'yellow300', contrast: 4.5, value: '#676700'},
         {name: 'yellow400', contrast: 8, value: '#414100'},
         {name: 'yellow500', contrast: 12, value: '#242400'}
       ]
@@ -1362,7 +1381,7 @@ test('should remove a color from existing theme', (t) => {
         {name: 'gray100', contrast: 1, value: '#e1e1e1'},
         {name: 'gray200', contrast: 1.2, value: '#cecece'},
         {name: 'gray300', contrast: 1.4, value: '#bfbfbf'},
-        {name: 'gray400', contrast: 2, value: '#a0a0a0'},
+        {name: 'gray400', contrast: 2, value: '#9f9f9f'},
         {name: 'gray500', contrast: 3, value: '#808080'},
         {name: 'gray600', contrast: 4.5, value: '#646464'},
         {name: 'gray700', contrast: 6, value: '#515151'},
@@ -1375,7 +1394,7 @@ test('should remove a color from existing theme', (t) => {
       name: 'blue',
       values: [
         {name: 'blue100', contrast: 2, value: '#b28aff'},
-        {name: 'blue200', contrast: 3, value: '#8f62ff'},
+        {name: 'blue200', contrast: 3, value: '#8e62ff'},
         {name: 'blue300', contrast: 4.5, value: '#6339ff'},
         {name: 'blue400', contrast: 8, value: '#1e0bcf'},
         {name: 'blue500', contrast: 12, value: '#221165'}
@@ -1433,7 +1452,7 @@ test('should use APCA to generate theme for three colors', (t) => {
         {name: 'gray100', contrast: 8, value: '#ededed'},
         {name: 'gray200', contrast: 60, value: '#8e8e8e'},
         {name: 'gray300', contrast: 75, value: '#6e6e6e'},
-        {name: 'gray400', contrast: 90, value: '#4b4b4b'},
+        {name: 'gray400', contrast: 90, value: '#4a4a4a'},
         {name: 'gray500', contrast: 106, value: '#050505'}
       ]
     },
@@ -1441,7 +1460,7 @@ test('should use APCA to generate theme for three colors', (t) => {
       name: 'blue',
       values: [
         {name: 'blue100', contrast: 40, value: '#c6a4ff'},
-        {name: 'blue200', contrast: 60, value: '#9f73ff'},
+        {name: 'blue200', contrast: 60, value: '#9e73ff'},
         {name: 'blue300', contrast: 75, value: '#7145ff'},
         {name: 'blue400', contrast: 90, value: '#1a08dd'}
       ]
@@ -1452,7 +1471,7 @@ test('should use APCA to generate theme for three colors', (t) => {
         {name: 'red100', contrast: 40, value: '#ff9797'},
         {name: 'red200', contrast: 60, value: '#ff4444'},
         {name: 'red300', contrast: 75, value: '#d20000'},
-        {name: 'red400', contrast: 90, value: '#8f0000'}
+        {name: 'red400', contrast: 90, value: '#8e0000'}
       ]
     }
   ]);

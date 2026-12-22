@@ -125,7 +125,7 @@ test('should set theme saturation to 60%', (t) => {
     saturation: 60
   });
   const themeColors = theme.contrastColorValues;
-  t.deepEqual(themeColors, ['rgb(107, 143, 199)', 'rgb(72, 110, 196)']);
+  t.deepEqual(themeColors, ['rgb(107, 143, 199)', 'rgb(72, 109, 196)']);
 });
 test('should set theme saturation to 60% (updated)', (t) => {
   const color = new Color({
@@ -141,7 +141,7 @@ test('should set theme saturation to 60% (updated)', (t) => {
   });
   theme.saturation = 60;
   const themeColors = theme.contrastColorValues;
-  t.deepEqual(themeColors, ['rgb(107, 143, 199)', 'rgb(72, 110, 196)']);
+  t.deepEqual(themeColors, ['rgb(107, 143, 199)', 'rgb(72, 109, 196)']);
 });
 
 /** Single color updates */
@@ -199,10 +199,10 @@ test('should remove a color by its class', (t) => {
         {name: 'gray200', contrast: 1.3, value: '#424242'},
         {name: 'gray300', contrast: 1.6, value: '#4f4f4f'},
         {name: 'gray400', contrast: 2.5, value: '#6c6c6c'},
-        {name: 'gray500', contrast: 4, value: '#8d8d8d'},
-        {name: 'gray600', contrast: 6.25, value: '#b2b2b2'},
-        {name: 'gray700', contrast: 8.5, value: '#cfcfcf'},
-        {name: 'gray800', contrast: 11.5, value: '#efefef'},
+        {name: 'gray500', contrast: 4, value: '#8e8e8e'},
+        {name: 'gray600', contrast: 6.25, value: '#b3b3b3'},
+        {name: 'gray700', contrast: 8.5, value: '#d0d0d0'},
+        {name: 'gray800', contrast: 11.5, value: '#f0f0f0'},
         {name: 'gray900', contrast: 17.5, value: '#ffffff'},
         {name: 'gray1000', contrast: 31, value: '#ffffff'}
       ]
@@ -213,7 +213,7 @@ test('should remove a color by its class', (t) => {
         {name: 'blue100', contrast: 2.5, value: '#7045ff'},
         {name: 'blue200', contrast: 4, value: '#9f73ff'},
         {name: 'blue300', contrast: 6.25, value: '#c4a2ff'},
-        {name: 'blue400', contrast: 11.5, value: '#f4ecff'},
+        {name: 'blue400', contrast: 11.5, value: '#f5ecff'},
         {name: 'blue500', contrast: 17.5, value: '#ffffff'}
       ]
     }
@@ -260,10 +260,10 @@ test('should remove a color by its name', (t) => {
         {name: 'gray200', contrast: 1.3, value: '#424242'},
         {name: 'gray300', contrast: 1.6, value: '#4f4f4f'},
         {name: 'gray400', contrast: 2.5, value: '#6c6c6c'},
-        {name: 'gray500', contrast: 4, value: '#8d8d8d'},
-        {name: 'gray600', contrast: 6.25, value: '#b2b2b2'},
-        {name: 'gray700', contrast: 8.5, value: '#cfcfcf'},
-        {name: 'gray800', contrast: 11.5, value: '#efefef'},
+        {name: 'gray500', contrast: 4, value: '#8e8e8e'},
+        {name: 'gray600', contrast: 6.25, value: '#b3b3b3'},
+        {name: 'gray700', contrast: 8.5, value: '#d0d0d0'},
+        {name: 'gray800', contrast: 11.5, value: '#f0f0f0'},
         {name: 'gray900', contrast: 17.5, value: '#ffffff'},
         {name: 'gray1000', contrast: 31, value: '#ffffff'}
       ]
@@ -274,7 +274,7 @@ test('should remove a color by its name', (t) => {
         {name: 'blue100', contrast: 2.5, value: '#7045ff'},
         {name: 'blue200', contrast: 4, value: '#9f73ff'},
         {name: 'blue300', contrast: 6.25, value: '#c4a2ff'},
-        {name: 'blue400', contrast: 11.5, value: '#f4ecff'},
+        {name: 'blue400', contrast: 11.5, value: '#f5ecff'},
         {name: 'blue500', contrast: 17.5, value: '#ffffff'}
       ]
     }
@@ -322,13 +322,13 @@ test('should set contrast multiple times', (t) => {
         {name: 'gray33', contrast: -2.6, value: '#ffffff'},
         {name: 'gray67', contrast: -1.4, value: '#ffffff'},
         {name: 'gray100', contrast: 1, value: '#fefefe'},
-        {name: 'gray200', contrast: 1.4, value: '#dadada'},
+        {name: 'gray200', contrast: 1.4, value: '#d9d9d9'},
         {name: 'gray300', contrast: 1.8, value: '#c1c1c1'},
-        {name: 'gray400', contrast: 3, value: '#959595'},
+        {name: 'gray400', contrast: 3, value: '#949494'},
         {name: 'gray500', contrast: 5, value: '#6f6f6f'},
         {name: 'gray600', contrast: 8, value: '#505050'},
         {name: 'gray700', contrast: 11, value: '#3c3c3c'},
-        {name: 'gray800', contrast: 15, value: '#272727'},
+        {name: 'gray800', contrast: 15, value: '#262626'},
         {name: 'gray900', contrast: 23, value: '#000000'},
         {name: 'gray1000', contrast: 41, value: '#000000'}
       ]
@@ -347,7 +347,7 @@ test('should set contrast multiple times', (t) => {
       name: 'red',
       values: [
         {name: 'red100', contrast: 3, value: '#ff5d5d'},
-        {name: 'red200', contrast: 5, value: '#e10000'},
+        {name: 'red200', contrast: 5, value: '#e00000'},
         {name: 'red300', contrast: 8, value: '#a60000'},
         {name: 'red400', contrast: 15, value: '#560000'},
         {name: 'red500', contrast: 23, value: '#000000'}
@@ -370,7 +370,7 @@ test('should update predefined color keys', (t) => {
     colorKeys: ['#ff8602', '#ab3c00', '#ffd88b']
   };
   const themeColors = theme.contrastColorValues;
-  t.deepEqual(themeColors, ['#d86202', '#b84601']);
+  t.deepEqual(themeColors, ['#d86202', '#b74601']);
 });
 
 test('should update predefined color keys as object return', (t) => {
@@ -393,7 +393,7 @@ test('should update predefined color keys as object return', (t) => {
         {name: 'Color100', contrast: 1, value: '#e1e1e1'},
         {name: 'Color200', contrast: 1.2, value: '#cecece'},
         {name: 'Color300', contrast: 1.4, value: '#bfbfbf'},
-        {name: 'Color400', contrast: 2, value: '#a0a0a0'},
+        {name: 'Color400', contrast: 2, value: '#9f9f9f'},
         {name: 'Color500', contrast: 3, value: '#808080'},
         {name: 'Color600', contrast: 4.5, value: '#646464'},
         {name: 'Color700', contrast: 6, value: '#515151'},
@@ -416,7 +416,7 @@ test('should update predefined colors interpolation', (t) => {
 
   theme.updateColor = {color: 'Color', colorspace: 'LCH'};
   const themeColors = theme.contrastColorValues;
-  t.deepEqual(themeColors, ['#d86202', '#b84601']);
+  t.deepEqual(themeColors, ['#d86202', '#b74601']);
 });
 
 // // Formula setter

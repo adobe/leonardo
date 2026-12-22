@@ -512,6 +512,8 @@ If 8.58 is input as the target ratio with the starting color of blue, the output
 
 Since the WCAG requirement is defined as a _minimum contrast requirement_, it should be fine to generate colors that are a little _more_ accessible than the minimum.
 
+The output is checked against the requested minimum, and the search refines to the qualifying side if rounding would otherwise make it fall short.
+
 ---
 
 ## Chroma.js
