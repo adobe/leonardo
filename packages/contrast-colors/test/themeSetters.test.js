@@ -111,6 +111,19 @@ test('should set theme output to LCH', (t) => {
 });
 
 // Saturation
+for (const saturation of [0, 50, 100]) {
+  test(`addColor matches the constructor at ${saturation}% saturation`, (t) => {
+    const red = () => new Color({name: 'red', colorKeys: ['#ff0000'], ratios: [3]});
+    const options = {backgroundColor: '#cacaca', lightness: 97, saturation};
+    const direct = new Theme({...options, colors: [red()]});
+    const later = new Theme({...options, colors: []});
+
+    later.addColor = red();
+
+    t.deepEqual(later.contrastColorValues, direct.contrastColorValues);
+  });
+}
+
 test('should set theme saturation to 60%', (t) => {
   const color = new Color({
     name: 'Color',
