@@ -110,7 +110,7 @@ function updateRamps(color, id, scaleType = 'theme') {
 
   let chartsMode = chartsModeSelect.value;
   if (scaleType === 'diverging') {
-    createPaletteInterpolationCharts([color.startScale.colorsReversed, color.endScale.colors], chartsMode, scaleType);
+    createPaletteInterpolationCharts(color.interpolationChartColors, chartsMode, scaleType);
   } else {
     createInterpolationCharts(colors, chartsMode, scaleType);
   }

@@ -32,7 +32,7 @@ class DivergingScale {
     this._scaleSwatches = swatches / 2;
     this._startScale = new SequentialScale({
       swatches: this._scaleSwatches,
-      colorKeys: this._startKeys,
+      colorKeys: [...this._startKeys, this._middleKey],
       colorSpace: this._colorspace,
       distributeLightness: this._distributeLightness,
       smooth: this._smooth,
@@ -42,7 +42,7 @@ class DivergingScale {
 
     this._endScale = new SequentialScale({
       swatches: this._scaleSwatches,
-      colorKeys: this._endKeys,
+      colorKeys: [...this._endKeys, this._middleKey],
       colorSpace: this._colorspace,
       distributeLightness: this._distributeLightness,
       smooth: this._smooth,
@@ -228,6 +228,26 @@ class DivergingScale {
     return this._colors;
   }
 
+  get startHalfColors() {
+    return this._isMiddleDarker(this._startKeys) ? this._startScale.colorsReversed : this._startScale.colors;
+  }
+
+  get endHalfColors() {
+    return this._isMiddleDarker(this._endKeys) ? this._endScale.colors : this._endScale.colorsReversed;
+  }
+
+  get interpolationChartColors() {
+    // createPaletteInterpolationCharts plots x in descending order, so each half is passed reversed.
+    return [this._isMiddleDarker(this._startKeys) ? this._startScale.colors : this._startScale.colorsReversed, this._isMiddleDarker(this._endKeys) ? this._endScale.colorsReversed : this._endScale.colors];
+  }
+
+  _isMiddleDarker(keys) {
+    if (!keys || keys.length === 0) return false;
+    const middleLuminosity = d3.hsluv(this._middleKey).v;
+    const averageKeyLuminosity = keys.reduce((sum, key) => sum + d3.hsluv(key).v, 0) / keys.length;
+    return middleLuminosity < averageKeyLuminosity;
+  }
+
   _createColorScale() {
     let newColors = this._combineColors();
     this.luminosities = this._getLuminosities();
@@ -257,25 +277,19 @@ class DivergingScale {
   _combineColorKeys() {
     const startKeys = this._startKeys;
     const endKeys = this._endKeys;
-    const sortedStartKeys = orderColorsByLuminosity(startKeys, 'toDark');
-    const sortedEndKeys = orderColorsByLuminosity(endKeys, 'toLight');
+    const startDirection = this._isMiddleDarker(startKeys) ? 'toLight' : 'toDark';
+    const endDirection = this._isMiddleDarker(endKeys) ? 'toDark' : 'toLight';
+    const sortedStartKeys = orderColorsByLuminosity(startKeys, startDirection);
+    const sortedEndKeys = orderColorsByLuminosity(endKeys, endDirection);
 
     return [...sortedStartKeys, this._middleKey, ...sortedEndKeys];
   }
 
   _combineColors() {
-    const startColorScale = this._startScale.colors;
-    const startColors = [];
-    // For all but the last color
-    for (let i = 0; i < startColorScale.length - 1; i++) {
-      startColors.push(startColorScale[i]);
-    }
-    const endColorScaleReversed = this._endScale.colorsReversed;
-    const endColors = [];
-    // For all but the first color
-    for (let i = 1; i < startColorScale.length; i++) {
-      endColors.push(endColorScaleReversed[i]);
-    }
+    const startColorScale = this.startHalfColors;
+    const startColors = startColorScale.slice(0, -1);
+    const endColorScale = this.endHalfColors;
+    const endColors = endColorScale.slice(1);
 
     let newUnfilteredColors = [...startColors, this._middleKey, ...endColors];
     let newColors = [...new Set(newUnfilteredColors)];
@@ -286,25 +300,16 @@ class DivergingScale {
   _getDomains() {
     // We know the middle key must always be at the midpoint of the domains.
     // Start key domains will be before, end key domains will be after.
-    let startDomains = this._startScale.domains.sort(function (a, b) {
-      return a - b;
-    });
-    startDomains = startDomains.map((d) => {
-      return round(d / 2, 2);
-    });
-    let endDomains = this._endScale.domains;
-    endDomains = endDomains.map((d) => {
-      return 1 - d;
-    }); // reverse domain
-    endDomains = endDomains.map((d) => {
-      return round((d + 1) / 2, 2);
-    });
+    const startMiddleIsDarker = this._isMiddleDarker(this._startKeys);
+    const endMiddleIsDarker = this._isMiddleDarker(this._endKeys);
+
+    let startDomains = [...this._startScale.domains].map((d) => round((startMiddleIsDarker ? 1 - d : d) / 2, 2)).sort((a, b) => a - b);
+
+    let endDomains = [...this._endScale.domains].map((d) => round(((endMiddleIsDarker ? d : 1 - d) + 1) / 2, 2)).sort((a, b) => a - b);
+
     let combined = [...startDomains, ...endDomains];
     let domains = [...new Set(combined)];
 
-    let clampedDomains = domains.map((d) => {
-      return round(d, 2);
-    });
     return domains;
   }
 }
@@ -322,4 +327,4 @@ let _divergingScale = new DivergingScale({
 
 window._divergingScale = _divergingScale;
 
-export {_divergingScale};
+export {DivergingScale, _divergingScale};

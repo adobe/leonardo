@@ -93,7 +93,7 @@ function colorScaleDiverging(scaleType = 'diverging') {
   themeRampKeyColors(colorKeys, gradientId, scaleType);
 
   createRGBchannelChart(colors, `${scaleType}RGBchart`);
-  createPaletteInterpolationCharts([colorClass.startScale.colorsReversed, colorClass.endScale.colors], chartsModeSelect.value, scaleType);
+  createPaletteInterpolationCharts(colorClass.interpolationChartColors, chartsModeSelect.value, scaleType);
   create3dModel(PlotDestId, [colorClass], chartsModeSelect.value, scaleType);
 
   createSamples(samples, scaleType);
@@ -142,7 +142,7 @@ function colorScaleDiverging(scaleType = 'diverging') {
     updateRamps(colorClass, scaleType, scaleType);
     createSamples(sampleNumber.value, scaleType);
     updateColorDots(chartsModeSelect.value, scaleType);
-    createPaletteInterpolationCharts([colorClass.startScale.colorsReversed, colorClass.endScale.colors], chartsModeSelect.value, scaleType);
+    createPaletteInterpolationCharts(colorClass.interpolationChartColors, chartsModeSelect.value, scaleType);
     createDemos(scaleType);
     create3dModel(PlotDestId, [colorClass], chartsModeSelect.value, scaleType);
   });
@@ -152,7 +152,7 @@ function colorScaleDiverging(scaleType = 'diverging') {
     colors = colorClass.colors;
 
     updateRamps(colorClass, scaleType, scaleType);
-    createPaletteInterpolationCharts([colorClass.startScale.colorsReversed, colorClass.endScale.colors], chartsModeSelect.value, scaleType);
+    createPaletteInterpolationCharts(colorClass.interpolationChartColors, chartsModeSelect.value, scaleType);
     updateColorDots(chartsModeSelect.value, scaleType);
     createSamples(sampleNumber.value, scaleType);
     createDemos(scaleType);
@@ -175,7 +175,7 @@ function colorScaleDiverging(scaleType = 'diverging') {
   });
 
   chartsModeSelect.addEventListener('change', (e) => {
-    createPaletteInterpolationCharts([colorClass.startScale.colorsReversed, colorClass.endScale.colors], chartsModeSelect.value, scaleType);
+    createPaletteInterpolationCharts(colorClass.interpolationChartColors, chartsModeSelect.value, scaleType);
     let lightness = e.target.value === 'HSV' ? 100 : e.target.value === 'HSLuv' ? 60 : 50;
 
     updateColorWheel(e.target.value, lightness, true, null, scaleType);
