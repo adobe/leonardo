@@ -112,6 +112,7 @@ class Theme {
 
   // add individual new colors
   set addColor(color) {
+    if (this._saturation < 100) color.saturation = this._saturation;
     this._colors.push(color);
     this._findContrastColors();
   }
